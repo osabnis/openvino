@@ -642,8 +642,9 @@ static void use_zero_point_after_scale(fully_connected_node& fc_node, program& p
         return;
     }
     // the OpenCL kernels no longer take the FC once it is flagged, so the group size must be one oneDNN accepts
-    const auto [ngroups, group_size] = onednn::get_scale_groups(fc_node.get_input_layout(1), scale_layout, fc_prim->weights_transposed);
-    if (!onednn::is_supported_scale_group(ngroups, group_size)) {
+    const auto params = onednn::get_fc_decompression_params(*fc_prim, fc_node.get_input_layout(1), scale_layout,
+                                                            fc_prim->transpose_b_scale, p.is_new_shape_infer());
+    if (!onednn::is_supported_scale_group(params.group_count, params.group_size)) {
         return;
     }
 
